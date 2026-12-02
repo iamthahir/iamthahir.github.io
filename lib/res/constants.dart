@@ -1,0 +1,7 @@
+import 'package:flutter/material.dart';
+const primaryColor = Colors.black;
+const secondaryColor = Color(0xFF242430);
+const darkColor = Color(0xFF191923);
+const bodyTextColor = Color(0xFF8B8B8D);
+const bgColor = Color(0xFF000000);
+const defaultPadding = 20.0;
