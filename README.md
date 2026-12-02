@@ -16,6 +16,7 @@ You can explore the live version of the website [Click to see live demo](https:/
 - [Technologies and Packages Used](#technologies-and-packages-used)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
+- [CI/CD](#cicd)
 - [Usage Guide](#usage-guide)
 - [Contributions](#contributions)
 - [Contact Me](#contact-me)
@@ -80,6 +81,47 @@ To explore and interact with the portfolio website on your local machine, follow
    ```bash
    flutter build web --release
    ```
+
+## CI/CD
+
+The app is checked and deployed automatically with **GitHub Actions**. Both workflows live in `.github/workflows/`.
+
+| Workflow | File | Runs when | What it does |
+|---|---|---|---|
+| **CI** | `ci.yml` | A push to `main`, or a pull request into `main` | Installs dependencies, runs `flutter analyze` and `flutter test`, and builds the web app to make sure nothing is broken. |
+| **Deploy to GitHub Pages** | `deploy.yml` | A push to `main`, or a manual run from the Actions tab | Runs the same checks, builds the web app, and publishes `build/web` to GitHub Pages. |
+
+```
+push / pull request ──► flutter pub get ──► analyze ──► test ──► build web
+                                                                   │
+                                          (deploy.yml, main only)  ▼
+                                                     upload to GitHub Pages ──► live site
+```
+
+### One-time setup
+
+1. Push the repository to GitHub.
+2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push to `main`. The site will be published at `https://<your-username>.github.io/`.
+
+### Day-to-day workflow
+
+1. Create a branch, make your changes and run the same checks locally:
+   ```bash
+   flutter analyze
+   flutter test
+   flutter build web --release
+   ```
+2. Open a pull request into `main`. The **CI** workflow runs and shows a ✅ or ❌ on the pull request.
+3. Merge when CI passes. **Deploy to GitHub Pages** then builds and publishes the new version automatically, usually within a few minutes.
+4. To redeploy without a code change, open **Actions → Deploy to GitHub Pages → Run workflow**.
+
+### Notes
+
+- **Base path:** the site is built with `--base-href "/"`, which suits a user site such as `iamthahir.github.io`. If you deploy to a project repository instead (for example `github.com/<user>/Portfolio`), change it to `--base-href "/Portfolio/"` in `deploy.yml`.
+- **Page refreshes:** the workflow copies `index.html` to `404.html`, so refreshing the page or opening a deep link still loads the app.
+- **Warnings don't block deploys:** analysis runs with `--no-fatal-infos --no-fatal-warnings`, so only real errors and failing tests stop a deployment.
+- **Checking a run:** open the **Actions** tab, click a run and expand a step to see its logs.
 
 ## Usage Guide
 
